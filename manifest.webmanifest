@@ -1,0 +1,17 @@
+{
+  "name": "MAHAKAL SALES",
+  "short_name": "Mahakal Sales",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8f2",
+  "theme_color": "#7b1e1e",
+  "icons": [
+    {
+      "src": "./mahakal.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
