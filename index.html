@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7b1e1e">
+<title>MAHAKAL SALES</title>
+<style>
+body{font-family:Arial,sans-serif;background:#fff8f2;margin:0;padding:15px;color:#222}
+header{background:#7b1e1e;color:white;padding:20px;border-radius:16px;text-align:center}
+h1{font-size:23px}
+.stats{display:flex;gap:10px;margin:15px 0}
+.stat{background:white;padding:17px;border-radius:12px;flex:1;box-shadow:0 2px 8px #ddd}
+.stat strong{font-size:25px;color:green}
+h2{font-size:19px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:white;border:1px solid #ddd;border-radius:15px;padding:13px;text-align:center}
+.emoji{font-size:32px}
+.name{font-size:18px;font-weight:bold;margin:8px}
+.count{font-size:30px;margin:10px}
+button{border:0;border-radius:30px;padding:12px;font-size:16px;cursor:pointer}
+.add{background:#171717;color:white;width:100%}
+.minus{background:#eee;width:100%;margin-top:8px}
+.history{background:#7b1e1e;color:white;margin:15px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>🔱 MAHAKAL SALES</h1>
+Pavbhaji & Manchurian Centre
+<p id="date"></p>
+</header>
+
+<div class="stats">
+<div class="stat">एकूण विक्री<br><strong id="total">₹0</strong></div>
+<div class="stat">एकूण पदार्थ<br><strong id="qty">0</strong></div>
+</div>
+
+<h2>🍽️ पदार्थ विक्री मोजा</h2>
+<div class="products" id="products"></div>
+
+<button class="history" onclick="history()">📅 जुना हिशोब पाहा</button>
+<div id="old"></div>
+
+<script>
+const items=[
+["pav","🍛","पावभाजी",30],
+["man","🥘","मंचुरियन",30],
+["chilli","🌶️","चिली मंचुरियन",40],
+["tea","☕","चहा",10],
+["water","💧","Bisleri",20],
+["chips","🍟","Chips",10],
+["vimal","🛍️","Vimal",10]
+];
+
+let db=JSON.parse(localStorage.getItem("mahakal")||"{}");
+function key(){
+let d=new Date();
+return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function save(){
+localStorage.setItem("mahakal",JSON.stringify(db));
+}
+function render(){
+let k=key();
+if(!db[k])db[k]={};
+let total=0,qty=0;
+document.getElementById("date").innerText=new Date().toLocaleDateString("mr-IN");
+document.getElementById("products").innerHTML=items.map(x=>{
+let n=db[k][x[0]]||0;
+total+=n*x[3];qty+=n;
+return `<div class="item">
+<div class="emoji">${x[1]}</div>
+<div class="name">${x[2]}</div>
+₹${x[3]}
+<div class="count">${n}</div>
+<button class="add" onclick="change('${x[0]}',1)">+ विक्री</button>
+<button class="minus" onclick="change('${x[0]}',-1)">− एक कमी</button>
+</div>`;
+}).join("");
+document.getElementById("total").innerText="₹"+total;
+document.getElementById("qty").innerText=qty;
+save();
+}
+function change(id,n){
+let k=key();
+if(!db[k])db[k]={};
+db[k][id]=Math.max(0,(db[k][id]||0)+n);
+render();
+}
+function history(){
+let keys=Object.keys(db).sort().reverse();
+document.getElementById("old").innerHTML=keys.map(k=>{
+let t=0,q=0;
+items.forEach(x=>{let n=db[k][x[0]]||0;t+=n*x[3];q+=n});
+return `<div class="stat">${k}<br>विक्री: ₹${t}<br>पदार्थ: ${q}</div>`;
+}).join("");
+}
+render();
+</script>
+</body>
+</html>
